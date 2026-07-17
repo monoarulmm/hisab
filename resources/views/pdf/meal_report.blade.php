@@ -95,7 +95,7 @@
 <body>
 
     <div class="header">
-        <h1>Mess Pro - Monthly Meal Log</h1>
+        <h1>Quick Hisab - Monthly Meal Log</h1>
         <p>Session: {{ $session->month_name ?? 'N/A' }}</p>
         <p>Generated on: {{ date('d M, Y h:i A') }}</p>
     </div>
@@ -135,7 +135,7 @@
     </table>
 
     <div class="footer">
-        This is a system generated report from Mess Pro. &copy; {{ date('Y') }}
+        This is a system generated report from Quick Hisab. &copy; {{ date('Y') }}
     </div>
 
 </body>

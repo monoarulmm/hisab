@@ -37,7 +37,6 @@
     </div>
 
     {{-- ২. মেম্বার ম্যানেজমেন্ট (শুধুমাত্র ম্যানেজারদের জন্য) --}}
-    {{-- ২. মেম্বার ম্যানেজমেন্ট (শুধুমাত্র ম্যানেজারদের জন্য) --}}
     @if (auth()->user()->role == 'manager')
         <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden">
             <div class="p-6 border-b border-gray-50 flex flex-wrap justify-between items-center bg-indigo-50/30 gap-4">
@@ -79,7 +78,7 @@
 
                             <tr class="hover:bg-gray-50/50 transition">
                                 <td class="px-6 py-4 font-bold text-gray-700">
-                                    {{ $member->name }}
+                                    <a href="{{ route('admin.member.details', $member->id) }}">{{ $member->name }}</a> 
                                     @if ($member->id == auth()->id())
                                         <span
                                             class="ml-1 text-[10px] bg-indigo-100 text-indigo-600 px-2 py-0.5 rounded-full">আমি</span>

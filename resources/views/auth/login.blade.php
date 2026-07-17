@@ -18,7 +18,7 @@
                         <i class="fas fa-fingerprint text-white text-2xl"></i>
                     </div>
                     <h2 class="text-3xl font-black text-gray-800 tracking-tighter">
-                        Mess <span class="text-indigo-600">Pro</span>
+                        Quick <span class="text-indigo-600">Hisab</span>
                     </h2>
                     <p class="text-gray-400 text-[10px] font-black uppercase tracking-[0.2em] mt-2">আপনার অ্যাকাউন্ট
                         অ্যাক্সেস করুন</p>
@@ -108,7 +108,7 @@
 
             {{-- ফুটার কপিরাইট --}}
             <p class="mt-8 text-center text-gray-400 text-[9px] font-bold uppercase tracking-[0.3em]">
-                &copy; {{ date('Y') }} Mess Pro • Smart Management Solution
+                &copy; {{ date('Y') }} Quick Hisab • Smart Management Solution
             </p>
         </div>
     </div>

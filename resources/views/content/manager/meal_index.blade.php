@@ -23,12 +23,10 @@
             {{-- আজকের মিল সামারি --}}
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                 @php
-                    // সামারি ক্যালকুলেশনের জন্য আগে থেকে ডাটা প্রসেস করে নেওয়া
                     $totalB = $users->sum(fn($u) => $u->meals->first()->breakfast ?? 0);
                     $totalL = $users->sum(fn($u) => $u->meals->first()->lunch ?? 0);
                     $totalD = $users->sum(fn($u) => $u->meals->first()->dinner ?? 0);
 
-                    // কতজন খাবে (হেড কাউন্ট) - ব্রেকফাস্ট উদাহরণ হিসেবে
                     $headCountB = $users->filter(fn($u) => ($u->meals->first()->breakfast ?? 0) > 0)->count();
                     $hasHalfB = floor($totalB) != $totalB;
                 @endphp
@@ -92,12 +90,18 @@
                                         রাত (D)</th>
                                     <th
                                         class="p-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] text-center">
-                                        মোট</th>
+                                        মোট (শর্টকাট এন্ট্রি)</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-50">
                                 @foreach ($users as $user)
-                                    @php $meal = $user->meals->first(); @endphp
+                                    @php
+                                        $meal = $user->meals->first();
+                                        $bVal = $meal->breakfast ?? 0;
+                                        $lVal = $meal->lunch ?? 0;
+                                        $dVal = $meal->dinner ?? 0;
+                                        $tVal = $bVal + $lVal + $dVal;
+                                    @endphp
                                     <tr class="hover:bg-indigo-50/20 transition-all">
                                         <td class="p-6">
                                             <div class="flex items-center gap-3">
@@ -118,28 +122,31 @@
 
                                         <td class="p-4">
                                             <input type="number" step="0.5" min="0"
-                                                name="meals[{{ $user->id }}][breakfast]"
-                                                value="{{ $meal->breakfast ?? 0 }}"
-                                                class="w-20 mx-auto block bg-gray-50 border border-gray-100 rounded-xl p-3 text-center font-bold text-indigo-600 focus:ring-2 focus:ring-indigo-500 outline-none">
+                                                name="meals[{{ $user->id }}][breakfast]" value="{{ $bVal }}"
+                                                oninput="updateIndividualInput(this)"
+                                                class="breakfast-input w-20 mx-auto block bg-gray-50 border border-gray-100 rounded-xl p-3 text-center font-bold text-indigo-600 focus:ring-2 focus:ring-indigo-500 outline-none">
                                         </td>
 
                                         <td class="p-4">
                                             <input type="number" step="1" min="0"
-                                                name="meals[{{ $user->id }}][lunch]" value="{{ $meal->lunch ?? 0 }}"
-                                                class="w-20 mx-auto block bg-gray-50 border border-gray-100 rounded-xl p-3 text-center font-bold text-indigo-600 focus:ring-2 focus:ring-indigo-500 outline-none">
+                                                name="meals[{{ $user->id }}][lunch]" value="{{ $lVal }}"
+                                                oninput="updateIndividualInput(this)"
+                                                class="lunch-input w-20 mx-auto block bg-gray-50 border border-gray-100 rounded-xl p-3 text-center font-bold text-indigo-600 focus:ring-2 focus:ring-indigo-500 outline-none">
                                         </td>
 
                                         <td class="p-4">
                                             <input type="number" step="1" min="0"
-                                                name="meals[{{ $user->id }}][dinner]" value="{{ $meal->dinner ?? 0 }}"
-                                                class="w-20 mx-auto block bg-gray-50 border border-gray-100 rounded-xl p-3 text-center font-bold text-indigo-600 focus:ring-2 focus:ring-indigo-500 outline-none">
+                                                name="meals[{{ $user->id }}][dinner]" value="{{ $dVal }}"
+                                                oninput="updateIndividualInput(this)"
+                                                class="dinner-input w-20 mx-auto block bg-gray-50 border border-gray-100 rounded-xl p-3 text-center font-bold text-indigo-600 focus:ring-2 focus:ring-indigo-500 outline-none">
                                         </td>
 
                                         <td class="p-4 text-center">
-                                            <span
-                                                class="text-sm font-black text-indigo-600 bg-indigo-50 px-4 py-2 rounded-xl">
-                                                {{ ($meal->breakfast ?? 0) + ($meal->lunch ?? 0) + ($meal->dinner ?? 0) }}
-                                            </span>
+                                            {{-- এখানে মোট ঘরে 2.5 লিখলে অটো 0.5, 1, 1 হয়ে যাবে --}}
+                                            <input type="number" step="0.5" min="0" value="{{ $tVal }}"
+                                                oninput="handleTotalInput(this)"
+                                                class="total-input w-24 mx-auto block bg-indigo-50 border border-indigo-100 rounded-xl p-3 text-center font-black text-indigo-600 focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer"
+                                                title="এখানে মোট মিল লিখলে সকাল, দুপুর ও রাতে অটো ভাগ হয়ে যাবে">
                                         </td>
                                     </tr>
                                 @endforeach
@@ -159,4 +166,51 @@
             </div>
         </div>
     </div>
+
+    {{-- জাভাস্ক্রিপ্ট কোড --}}
+    {{-- জাভাস্ক্রিপ্ট কোড --}}
+    <script>
+        function handleTotalInput(totalInput) {
+            let val = parseFloat(totalInput.value) || 0;
+            let row = totalInput.closest('tr');
+            let bInput = row.querySelector('.breakfast-input');
+            let lInput = row.querySelector('.lunch-input');
+            let dInput = row.querySelector('.dinner-input');
+
+            if (val === 0) {
+                bInput.value = 0;
+                lInput.value = 0;
+                dInput.value = 0;
+                return;
+            }
+
+            // রিকুয়েস্ট অনুযায়ী ১.৫ বা অন্য কিছু এড়াতে দুপুর ও রাত সবসময় সর্বোচ্চ ১ থাকবে
+            let lunch = val >= 1 ? 1 : 0;
+            let remainingAfterLunch = val - lunch;
+
+            let dinner = remainingAfterLunch >= 1 ? 1 : 0;
+            let breakfast = remainingAfterLunch - dinner;
+
+            // যদি ব্রেকফাস্টের মান নেগেটিভ আসে (যেমন কেউ যদি টোটালে ০.৫ দেয়)
+            if (breakfast < 0) {
+                breakfast = 0;
+            }
+
+            // ফাইনাল ভ্যালুগুলো ইনপুট বক্সে অ্যাসাইন করা
+            lInput.value = lunch;
+            dInput.value = dinner;
+            bInput.value = breakfast;
+        }
+
+        function updateIndividualInput(input) {
+            let row = input.closest('tr');
+            let b = parseFloat(row.querySelector('.breakfast-input').value) || 0;
+            let l = parseFloat(row.querySelector('.lunch-input').value) || 0;
+            let d = parseFloat(row.querySelector('.dinner-input').value) || 0;
+            let totalInput = row.querySelector('.total-input');
+
+            // আলাদা আলাদা ঘর ম্যানুয়ালি এডিট করলে মোট ঘরেও সেটি সঠিকভাবে যোগ হবে
+            totalInput.value = b + l + d;
+        }
+    </script>
 @endsection

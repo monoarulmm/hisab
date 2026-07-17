@@ -115,7 +115,7 @@
 <body>
 
     <div class="header">
-        <h1>Mess Pro - Expense Report</h1>
+        <h1>Quick Hisab - Expense Report</h1>
         <p>Session: {{ $session->month_name ?? 'N/A' }}</p>
         <p>Report Type: Full Expenditure History</p>
     </div>
@@ -183,7 +183,7 @@
     </div>
 
     <div class="footer">
-        Generated on {{ date('d M, Y h:i A') }} • Powered by Mess Pro Management System
+        Generated on {{ date('d M, Y h:i A') }} • Powered by Quick Hisab Management System
     </div>
 
 </body>

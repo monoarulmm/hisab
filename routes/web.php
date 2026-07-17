@@ -185,14 +185,16 @@ Route::get('/quick-note', function () {
 
 use App\Http\Controllers\StoreController;
 
+
+// ১. এই রাউট দুটি এখন লগইন ছাড়াও অ্যাক্সেস করা যাবে
+Route::get('/store/create', [StoreController::class, 'create'])->name('store.create');
+Route::post('/store/store', [StoreController::class, 'store'])->name('store.store');
+
+// ২. বাকি রাউটগুলো শুধু লগইন করা ইউজারদের জন্য সুরক্ষিত থাকবে
 Route::middleware(['auth'])->group(function () {
-
-
-    Route::get('/store/create', [StoreController::class, 'create'])->name('store.create');
-    Route::post('/store/store', [StoreController::class, 'store'])->name('store.store');
     Route::get('/stores', [StoreController::class, 'index'])->name('store.index');
 
-    // POS/ইনভয়েস সিস্টেম (নির্দিষ্ট স্টোরের জন্য)
+    // POS/ইনভয়েস সিস্টেম (নির্দিষ্ট স্টোরের জন্য)
     Route::get('/pos/create/{store_id}', [StoreController::class, 'invoice_create'])->name('pos.create');
     Route::post('/pos/store', [StoreController::class, 'invoice_store'])->name('pos.store');
     Route::get('/pos/invoice/{id}', [StoreController::class, 'showInvoice'])->name('pos.invoice');

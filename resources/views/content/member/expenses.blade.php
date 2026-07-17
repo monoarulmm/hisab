@@ -4,14 +4,32 @@
     <div class="max-w-5xl mx-auto space-y-6 font-bangla pb-20 px-4">
 
         {{-- হেডার সেকশন --}}
-        <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-gray-100 flex justify-between items-center">
-            <div>
-                <h2 class="text-xl font-black text-slate-800">খরচের বিস্তারিত বিবরণ</h2>
-                <p class="text-[10px] text-slate-400 uppercase font-black tracking-widest">
-                    {{ $activeMonth->session_title ?? 'সেশন নেই' }}
-                </p>
+        <div
+            class="bg-white p-6 rounded-[2rem] shadow-sm border border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="text-xl font-black text-slate-800">খরচের বিস্তারিত বিবরণ</h2>
+                    <p class="text-[10px] text-slate-400 uppercase font-black tracking-widest mt-0.5">
+                        {{ $activeMonth->session_title ?? 'সেশন নেই' }}
+                    </p>
+                </div>
+
+                {{-- কন্ডিশন: শুধুমাত্র ম্যানেজার হলে বাটনটি দেখাবে --}}
+                @if (auth()->check() && auth()->user()->role === 'manager')
+                    <a href="{{ url('expenses') }}"
+                        class="bg-emerald-600 text-white font-black px-4 py-2 rounded-xl hover:bg-emerald-700 shadow-lg shadow-emerald-100 transition-all text-xs tracking-wider flex items-center gap-1.5 active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
+                            stroke="currentColor" class="w-3.5 h-3.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        খরচ যোগ করুন
+                    </a>
+                @endif
             </div>
-            <i class="fas fa-file-invoice-dollar text-3xl text-emerald-500 opacity-20"></i>
+
+            <div class="hidden sm:block">
+                <i class="fas fa-file-invoice-dollar text-3xl text-emerald-500 opacity-20"></i>
+            </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

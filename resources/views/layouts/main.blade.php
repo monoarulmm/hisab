@@ -92,7 +92,8 @@
             <div class="bg-emerald-500 p-4 rounded-2xl shadow-2xl shadow-emerald-200 loader-leaf mb-4">
                 <i class="fas fa-leaf text-white text-3xl"></i>
             </div>
-            <h2 class="text-xl font-black text-emerald-900 tracking-tight">Mess<span class="text-emerald-500">Pro</span>
+            <h2 class="text-xl font-black text-emerald-900 tracking-tight">Quick <span
+                    class="text-emerald-500">Hisab</span>
             </h2>
             <div class="mt-4 flex gap-1">
                 <div class="w-2 h-2 bg-emerald-400 rounded-full animate-bounce"></div>
@@ -108,7 +109,7 @@
                 <span class="bg-emerald-500 p-2 rounded-xl mr-3 shadow-lg shadow-emerald-500/30">
                     <i class="fas fa-leaf text-white text-sm"></i>
                 </span>
-                Mess<span class="text-emerald-400">Pro</span>
+                Quick <span class="text-emerald-400">Hisab</span>
             </div>
 
             <nav class="mt-6 flex-1 px-4 space-y-2 overflow-y-auto">

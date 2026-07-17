@@ -224,13 +224,13 @@
         </div>
     </div>
 
-    {{-- SweetAlert2 Scripts --}}
+  {{-- SweetAlert2 Scripts --}}
     <script>
         // ডিলিট কনফার্মেশন পপআপ
         function confirmDelete(formId, itemName) {
             Swal.fire({
                 title: 'আপনি কি নিশ্চিত?',
-                text: itemName + " ডিলিট করলে আর ফিরে পাওয়া যাবে না!",
+                text: itemName + " ডিলিট করলে আর ফিরে পাওয়া যাবে না!",
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#e11d48', // rose-600
@@ -248,25 +248,34 @@
             })
         }
 
-        // সফল বা ব্যর্থ মেসেজ প্রদর্শন
-        @if (session('success'))
-            Swal.fire({
-                icon: 'success',
-                title: 'সফল!',
-                text: "{{ session('success') }}",
-                timer: 3000,
-                showConfirmButton: false,
-                borderRadius: '1.5rem'
-            });
-        @endif
+        // ব্রাউজার ব্যাক বাটনের হিস্ট্রি ট্র্যাকিং রোধ করতে performance.navigation টাইপ চেক
+        // যদি ইউজার ব্যাক বাটন চেপে আসে (TYPE_BACK_FORWARD = 2), তবে অ্যালার্ট দেখাবে না
+        const isNavigatedBack = window.performance && window.performance.getEntriesByType && 
+                                window.performance.getEntriesByType("navigation")[0] && 
+                                window.performance.getEntriesByType("navigation")[0].type === "back_forward";
 
-        @if (session('error'))
-            Swal.fire({
-                icon: 'error',
-                title: 'দুঃখিত!',
-                text: "{{ session('error') }}",
-                borderRadius: '1.5rem'
-            });
-        @endif
+        if (!isNavigatedBack) {
+            // সফল মেসেজ প্রদর্শন
+            @if (session('success'))
+                Swal.fire({
+                    icon: 'success',
+                    title: 'সফল!',
+                    text: "{{ session('success') }}",
+                    timer: 3000,
+                    showConfirmButton: false,
+                    borderRadius: '1.5rem'
+                });
+            @endif
+
+            // ব্যর্থ মেসেজ প্রদর্শন
+            @if (session('error'))
+                Swal.fire({
+                    icon: 'error',
+                    title: 'দুঃখিত!',
+                    text: "{{ session('error') }}",
+                    borderRadius: '1.5rem'
+                });
+            @endif
+        }
     </script>
 @endsection
