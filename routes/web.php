@@ -15,6 +15,26 @@ use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\DashboardController;
 
+use App\Http\Controllers\StoreUserController;
+
+
+Route::middleware(['auth'])->group(function () {
+    // রেজিস্ট্রেশন পেজ
+    Route::get('/store-user-reg', [StoreUserController::class, 'showRegistrationPage'])->name('store.user-reg');
+    Route::post('/store/request-access', [StoreUserController::class, 'requestAccess'])->name('store.request-access');
+
+    // নির্দিষ্ট স্টোর ড্যাশবোর্ড (পেন্ডিং রিকোয়েস্টসহ)
+    Route::get('/store/dashboard/{store_id}', [StoreUserController::class, 'showStoreDashboard'])->name('store.dashboard');
+    Route::put('/store/{store}/approve-member/{user}', [StoreUserController::class, 'approveMember'])
+        ->name('store.approve-member')
+        ->middleware('auth');
+
+    Route::get('/my-stores', [StoreUserController::class, 'myStores'])->name('my.stores');
+
+    // কোনো কার্ডে ক্লিক করলে ওই সুনির্দিষ্ট দোকানের ড্যাশবোর্ডে ঢোকার রাউট
+    Route::get('/store/{store}/dashboard', [StoreUserController::class, 'enterStoreDashboard'])->name('store.single.dashboard');
+});
+
 Route::middleware(['auth', 'verified', AdminMiddleware::class])->group(function () {
     Route::delete('/admin/users/{id}', [DashboardController::class, 'destroy'])->name('admin.users.destroy');
 });
@@ -199,5 +219,6 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/pos/store', [StoreController::class, 'invoice_store'])->name('pos.store');
     Route::get('/pos/invoice/{id}', [StoreController::class, 'showInvoice'])->name('pos.invoice');
     Route::get('/store/{store_id}/history', [StoreController::class, 'history'])->name('pos.history');
+    Route::get('/transactions/export', [StoreController::class, 'exportTransactions'])->name('transactions.export');
     Route::get('/pos/invoice/download/{id}', [StoreController::class, 'downloadInvoice'])->name('pos.invoice.download');
 });

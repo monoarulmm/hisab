@@ -14,25 +14,35 @@
             </div>
 
             {{-- সার্চ ফর্ম --}}
-            <form action="{{ url()->current() }}" method="GET" class="w-full md:w-96 relative">
-                <div class="relative flex items-center">
-                    <input type="text" name="search" value="{{ request('search') }}"
-                        placeholder="কাস্টমারের নাম বা ফোন নম্বর..."
-                        class="w-full rounded-2xl border-gray-100 bg-gray-50 pl-4 pr-12 py-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white transition outline-none">
+            {{-- সার্চ ফর্ম এবং এক্সপোর্ট বাটন --}}
+            <div class="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
+                <form action="{{ url()->current() }}" method="GET" class="w-full md:w-80 relative">
+                    <div class="relative flex items-center">
+                        <input type="text" name="search" value="{{ request('search') }}"
+                            placeholder="কাস্টমারের নাম, ফোন বা ঠিকানা..."
+                            class="w-full rounded-2xl border-gray-100 bg-gray-50 pl-4 pr-12 py-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white transition outline-none">
 
-                    {{-- যদি অলরেডি সার্চ করা থাকে তবে ক্লিয়ার বাটন দেখাবে --}}
-                    @if (request('search'))
-                        <a href="{{ url()->current() }}"
-                            class="absolute right-12 text-gray-400 hover:text-gray-600 transition p-1">
-                            <i class="fas fa-times-circle"></i>
-                        </a>
-                    @endif
+                        @if (request('search'))
+                            <a href="{{ url()->current() }}"
+                                class="absolute right-12 text-gray-400 hover:text-gray-600 transition p-1">
+                                <i class="fas fa-times-circle"></i>
+                            </a>
+                        @endif
 
-                    <button type="submit" class="absolute right-3 text-indigo-600 hover:text-indigo-800 transition p-2">
-                        <i class="fas fa-search text-base"></i>
-                    </button>
-                </div>
-            </form>
+                        <button type="submit"
+                            class="absolute right-3 text-indigo-600 hover:text-indigo-800 transition p-2">
+                            <i class="fas fa-search text-base"></i>
+                        </button>
+                    </div>
+                </form>
+
+                {{-- এক্সেল ডাউনলোড বাটন --}}
+                <a href="{{ route('transactions.export', request()->query()) }}"
+                    class="w-full sm:w-auto flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-5 py-3 rounded-2xl shadow-sm transition whitespace-nowrap">
+                    <i class="fas fa-file-excel text-base"></i>
+                    {{ request('search') ? 'ফিল্টারড এক্সেল ডাউনলোড' : 'সব এক্সেল ডাউনলোড' }}
+                </a>
+            </div>
         </div>
 
         {{-- লেনদেনের তালিকা টেবিল --}}

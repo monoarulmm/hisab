@@ -12,6 +12,8 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
+use App\Exports\TransactionsExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class StoreController extends Controller
 {
@@ -114,35 +116,7 @@ class StoreController extends Controller
             return redirect()->back()->withInput()->with('error', 'কোথাও কোনো সমস্যা হয়েছে। আবার চেষ্টা করুন।');
         }
     }
-    public function requestAccess(Request $request)
-    {
-        $user = auth()->user();
-        $store_id = $request->store_id;
 
-        // চেক করুন ইউজার ইতিমধ্যে মেম্বার কিনা
-        if ($user->stores()->where('store_id', $store_id)->exists()) {
-            return back()->with('error', 'আপনি ইতিমধ্যে এই দোকানের এক্সেস চেয়েছেন।');
-        }
-
-        $user->stores()->attach($store_id, [
-            'role' => 'staff',
-            'status' => 'pending'
-        ]);
-
-        return back()->with('success', 'এক্সেস রিকোয়েস্ট পাঠানো হয়েছে। ম্যানেজারের এপ্রুভালের অপেক্ষা করুন।');
-    }
-
-    public function approveMember($store_id, $user_id)
-    {
-        // শুধুমাত্র ওই স্টোরের ম্যানেজার এপ্রুভ করতে পারবেন
-        $store = Store::findOrFail($store_id);
-
-        $store->members()->updateExistingPivot($user_id, [
-            'status' => 'active'
-        ]);
-
-        return back()->with('success', 'মেম্বার এখন এক্টিভ।');
-    }
 
 
 
@@ -274,7 +248,8 @@ class StoreController extends Controller
             // কাস্টমার টেবিলের name অথবা phone ফিল্ডে সার্চ করা
             $query->whereHas('customer', function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%");
+                    ->orWhere('phone', 'like', "%{$search}%")
+                    ->orWhere('address', 'like', "%{$search}%");
             });
         }
 
@@ -302,5 +277,19 @@ class StoreController extends Controller
             ->setPaper('a4', 'portrait');
 
         return $pdf->download('Invoice-' . $transaction->invoice_no . '.pdf');
+    }
+
+
+
+    public function exportTransactions(Request $request)
+    {
+        $search = $request->get('search'); // সার্চ ইনপুট রিড করা
+        $store_id = 6; // আপনার বর্তমান স্টোর আইডি
+
+        // এক্সেল ফাইলের একটি ডায়নামিক নাম জেনারেট করা
+        $fileName = 'transactions_' . ($search ? 'filtered_' : 'all_') . time() . '.xlsx';
+
+        // সার্চ কিওয়ার্ড ক্লাসে পাস করে এক্সেল ডাউনলোড ট্রিগার করা
+        return Excel::download(new TransactionsExport($search, $store_id), $fileName);
     }
 }

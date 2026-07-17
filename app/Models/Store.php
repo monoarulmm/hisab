@@ -27,4 +27,11 @@ class Store extends Model
     {
         return $this->belongsToMany(User::class)->withPivot('role', 'status');
     }
+
+    public function pendingUsers()
+    {
+        return $this->belongsToMany(User::class, 'store_user')
+            ->withPivot('role', 'status')
+            ->wherePivot('status', 'pending');
+    }
 }
