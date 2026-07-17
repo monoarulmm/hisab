@@ -6,6 +6,19 @@
 
 <div class="space-y-1">
     {{-- ================= ১. লগইন করা সবার জন্য কমন মেনু (Owner, Manager, Member সবাই দেখবে) ================= --}}
+
+    <a href="/quick-note"
+        class="group flex items-center px-4 py-3 text-[15px] font-medium transition-all rounded-l-xl {{ request()->is('quick-note') ? $active : $default }}">
+        <i
+            class="fas fa-notebook mr-3 w-5 text-center text-lg {{ request()->is('quick-note') ? 'text-emerald-400' : 'opacity-50' }}"></i>
+        নোটবুক
+    </a>
+    <a href="/calculator"
+        class="group flex items-center px-4 py-3 text-[15px] font-medium transition-all rounded-l-xl {{ request()->is('quick-note') ? $active : $default }}">
+        <i
+            class="fas fa-notebook mr-3 w-5 text-center text-lg {{ request()->is('quick-note') ? 'text-emerald-400' : 'opacity-50' }}"></i>
+        CalCulator
+    </a>
     @auth
         {{-- ড্যাশবোর্ড লিঙ্ক --}}
         <a href="/dashboard"
@@ -21,6 +34,12 @@
             <i
                 class="fas fa-notebook mr-3 w-5 text-center text-lg {{ request()->is('quick-note') ? 'text-emerald-400' : 'opacity-50' }}"></i>
             নোটবুক
+        </a>
+        <a href="/calculator"
+            class="group flex items-center px-4 py-3 text-[15px] font-medium transition-all rounded-l-xl {{ request()->is('quick-note') ? $active : $default }}">
+            <i
+                class="fas fa-notebook mr-3 w-5 text-center text-lg {{ request()->is('quick-note') ? 'text-emerald-400' : 'opacity-50' }}"></i>
+            CalCulator
         </a>
 
 

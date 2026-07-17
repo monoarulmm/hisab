@@ -202,6 +202,9 @@ Route::middleware(['auth'])->group(function () {
 Route::get('/quick-note', function () {
     return view('content.notes.manual_note');
 })->name('quick.note');
+Route::get('/calculator', function () {
+    return view('content.calculator');
+})->name('quick.cal');
 
 use App\Http\Controllers\StoreController;
 
