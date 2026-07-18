@@ -183,7 +183,7 @@ Route::post('/login', [LoginController::class, 'login']);
 use App\Http\Controllers\Auth\RegistrationController;
 
 // রেজিস্ট্রেশন ফরম দেখানোর জন্য
-Route::get('/register', [RegistrationController::class, 'index'])->name('register');
+Route::get('/join-now', [RegistrationController::class, 'index'])->name('register');
 
 // ডাটা সেভ করার জন্য
 Route::post('/custom-register', [RegistrationController::class, 'customRegister']);
@@ -204,7 +204,10 @@ Route::get('/quick-note', function () {
 })->name('quick.note');
 Route::get('/calculator', function () {
     return view('content.calculator');
-})->name('quick.cal');
+})->name('quick.calculator');
+Route::get('/calendar', function () {
+    return view('content.calander');
+})->name('quick.calander');
 
 use App\Http\Controllers\StoreController;
 

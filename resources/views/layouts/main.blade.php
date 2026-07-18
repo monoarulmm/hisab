@@ -171,75 +171,80 @@
                 <div class="flex items-center gap-3 font-bangla">
 
                     @auth
-                        {{-- নোটিশ সেকশন --}}
-                        <div class="relative" x-data="{ noticeOpen: false }" @click.away="noticeOpen = false">
-                            <button @click="noticeOpen = !noticeOpen"
-                                class="p-2.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition relative group">
-                                <i class="far fa-bell text-xl"></i>
-                                @if ($notices->count() > 0)
-                                    <span
-                                        class="absolute top-2.5 right-2.5 w-2.5 h-2.5 bg-orange-500 rounded-full border-2 border-white animate-pulse"></span>
-                                @endif
-                            </button>
+                        @if (auth()->user()->role == 'member' || (auth()->user()->role == 'manager' && auth()->user()->mess_id))
+                            {{-- নোটিশ সেকশন --}}
+                            <div class="relative" x-data="{ noticeOpen: false }" @click.away="noticeOpen = false">
+                                <button @click="noticeOpen = !noticeOpen"
+                                    class="p-2.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition relative group">
+                                    <i class="far fa-bell text-xl"></i>
+                                    @if ($notices->count() > 0)
+                                        <span
+                                            class="absolute top-2.5 right-2.5 w-2.5 h-2.5 bg-orange-500 rounded-full border-2 border-white animate-pulse"></span>
+                                    @endif
+                                </button>
+                                {{-- নোটিশ ড্রপডাউন --}}
+                                <div x-cloak x-show="noticeOpen" x-transition:enter="transition ease-out duration-200"
+                                    x-transition:enter-start="opacity-0 scale-95"
+                                    x-transition:enter-end="opacity-100 scale-100"
+                                    class="absolute right-0 mt-3 w-80 bg-white rounded-[2rem] shadow-2xl shadow-indigo-100 border border-emerald-50 py-4 z-50">
 
-                            {{-- নোটিশ ড্রপডাউন --}}
-                            <div x-cloak x-show="noticeOpen" x-transition:enter="transition ease-out duration-200"
-                                x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
-                                class="absolute right-0 mt-3 w-80 bg-white rounded-[2rem] shadow-2xl shadow-indigo-100 border border-emerald-50 py-4 z-50">
+                                    <div class="px-6 pb-3 border-b border-gray-50 flex justify-between items-center">
+                                        <h3 class="text-xs font-black text-gray-800 uppercase tracking-[0.2em]">নোটিশ বোর্ড
+                                        </h3>
+                                        <span
+                                            class="text-[9px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-black uppercase">
+                                            {{ $notices->count() }} New
+                                        </span>
+                                    </div>
 
-                                <div class="px-6 pb-3 border-b border-gray-50 flex justify-between items-center">
-                                    <h3 class="text-xs font-black text-gray-800 uppercase tracking-[0.2em]">নোটিশ বোর্ড</h3>
-                                    <span
-                                        class="text-[9px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-black uppercase">
-                                        {{ $notices->count() }} New
-                                    </span>
-                                </div>
-
-                                <div class="max-h-80 overflow-y-auto custom-scrollbar">
-                                    @forelse($notices as $notice)
-                                        {{-- প্রতিটি নোটিশ এখন ক্লিকেবল --}}
-                                        <a href="{{ route('notices.show', $notice->id) }}"
-                                            class="block px-6 py-4 hover:bg-emerald-50/50 transition border-b border-gray-50 last:border-0 group/item">
-                                            <div class="flex flex-col">
-                                                <span
-                                                    class="text-[13px] font-black text-gray-800 leading-tight group-hover/item:text-emerald-600 transition-colors">
-                                                    {{ $notice->title }}
-                                                </span>
-                                                <p class="text-[11px] text-gray-500 mt-1 line-clamp-2 leading-relaxed">
-                                                    {{ $notice->content }}
-                                                </p>
-                                                <div class="flex items-center justify-between mt-2.5">
+                                    <div class="max-h-80 overflow-y-auto custom-scrollbar">
+                                        @forelse($notices as $notice)
+                                            {{-- প্রতিটি নোটিশ এখন ক্লিকেবল --}}
+                                            <a href="{{ route('notices.show', $notice->id) }}"
+                                                class="block px-6 py-4 hover:bg-emerald-50/50 transition border-b border-gray-50 last:border-0 group/item">
+                                                <div class="flex flex-col">
                                                     <span
-                                                        class="text-[9px] font-bold text-indigo-500 bg-indigo-50 px-2 py-0.5 rounded-lg">
-                                                        <i
-                                                            class="far fa-clock mr-1"></i>{{ $notice->created_at->diffForHumans() }}
+                                                        class="text-[13px] font-black text-gray-800 leading-tight group-hover/item:text-emerald-600 transition-colors">
+                                                        {{ $notice->title }}
                                                     </span>
-                                                    <i
-                                                        class="fas fa-chevron-right text-[8px] text-gray-300 group-hover/item:translate-x-1 transition-transform"></i>
+                                                    <p class="text-[11px] text-gray-500 mt-1 line-clamp-2 leading-relaxed">
+                                                        {{ $notice->content }}
+                                                    </p>
+                                                    <div class="flex items-center justify-between mt-2.5">
+                                                        <span
+                                                            class="text-[9px] font-bold text-indigo-500 bg-indigo-50 px-2 py-0.5 rounded-lg">
+                                                            <i
+                                                                class="far fa-clock mr-1"></i>{{ $notice->created_at->diffForHumans() }}
+                                                        </span>
+                                                        <i
+                                                            class="fas fa-chevron-right text-[8px] text-gray-300 group-hover/item:translate-x-1 transition-transform"></i>
+                                                    </div>
                                                 </div>
+                                            </a>
+                                        @empty
+                                            <div class="py-10 text-center">
+                                                <div
+                                                    class="w-12 h-12 bg-gray-50 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                                                    <i class="fas fa-bullhorn text-gray-200 text-xl"></i>
+                                                </div>
+                                                <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                                    কোনো
+                                                    নোটিশ নেই</p>
                                             </div>
-                                        </a>
-                                    @empty
-                                        <div class="py-10 text-center">
-                                            <div
-                                                class="w-12 h-12 bg-gray-50 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                                                <i class="fas fa-bullhorn text-gray-200 text-xl"></i>
-                                            </div>
-                                            <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">কোনো
-                                                নোটিশ নেই</p>
-                                        </div>
-                                    @endforelse
-                                </div>
+                                        @endforelse
+                                    </div>
 
-                                <div class="px-6 pt-3">
-                                    {{-- সব নোটিশ দেখার লিঙ্ক (ম্যানেজারদের জন্য ইনডেক্স, মেম্বারদের জন্য চাইলে আলাদা পেজ দিতে পারেন) --}}
-                                    <a href="{{ auth()->user()->role === 'manager' ? route('notices.index') : '#' }}"
-                                        class="block text-center text-[10px] font-black text-indigo-600 uppercase hover:text-indigo-700 transition tracking-widest">
-                                        সবগুলো দেখুন
-                                    </a>
+                                    <div class="px-6 pt-3">
+                                        {{-- সব নোটিশ দেখার লিঙ্ক (ম্যানেজারদের জন্য ইনডেক্স, মেম্বারদের জন্য চাইলে আলাদা পেজ দিতে পারেন) --}}
+                                        <a href="{{ auth()->user()->role === 'manager' ? route('notices.index') : '#' }}"
+                                            class="block text-center text-[10px] font-black text-indigo-600 uppercase hover:text-indigo-700 transition tracking-widest">
+                                            সবগুলো দেখুন
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        @endif
+
                     @endauth
 
                     @auth
@@ -281,7 +286,7 @@
                         <div class="flex items-center gap-2">
                             <a href="/login"
                                 class="text-xs font-black text-emerald-700 px-4 py-2 hover:bg-emerald-50 rounded-xl transition uppercase">Login</a>
-                            <a href="/register"
+                            <a href="/join-now"
                                 class="bg-emerald-600 text-white px-5 py-2.5 rounded-xl text-xs font-black shadow-lg shadow-emerald-200 hover:bg-emerald-700 active:scale-95 transition uppercase tracking-wider">
                                 Join Now
                             </a>
@@ -299,40 +304,43 @@
     <nav
         class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-emerald-100 px-4 py-2 flex justify-between items-center z-40 shadow-[0_-5px_15px_rgba(0,0,0,0.05)]">
 
-        {{-- হোম: Dashboard এর জন্য fa-th-large বা fa-grid-2 ব্যবহার করা যায় --}}
+        {{-- ড্যাশবোর্ড --}}
         <a href="{{ Auth::check() ? '/dashboard' : '/' }}"
             class="flex flex-col items-center px-3 py-1 {{ request()->is('dashboard') || request()->is('/') ? 'text-emerald-600' : 'text-slate-400' }}">
             <i class="fas fa-th-large text-xl"></i>
             <span class="text-[10px] mt-1 font-bold">ড্যাশবোর্ড</span>
         </a>
 
-        {{-- মিল: fa-calendar-check মিল হিসাবের জন্য বেশি প্রাসঙ্গিক --}}
-        <a href="{{ Auth::check() ? '/meals' : '/' }}"
+        {{-- ক্যালেন্ডার --}}
+        <a href="calendar"
             class="flex flex-col items-center px-3 py-1 {{ request()->is('meals*') ? 'text-emerald-600' : 'text-slate-400' }}">
-            <i class="fas fa-calendar-check text-xl"></i>
-            <span class="text-[10px] mt-1 font-bold">মিল</span>
+            <i class="fas fa-calendar-days text-xl"></i> {{-- আইকন আপডেট ও বানান সংশোধন --}}
+            <span class="text-[10px] mt-1 font-bold">Calendar</span>
         </a>
 
-        {{-- ডিপোজিট (প্লাস বাটন): টাকা জমার জন্য fa-hand-holding-usd বা fa-plus --}}
-        <div class="relative -top-4">
+        <div class="flex flex-col items-center px-3 py-1">
+            {{-- শুধুমাত্র বাটনটিকে নেগেটিভ মার্জিন দিয়ে ওপরে তোলা হয়েছে --}}
             <a href="quick-note"
-                class="bg-emerald-600 text-white h-14 w-14 rounded-2xl shadow-xl shadow-emerald-200 border-4 border-white flex items-center justify-center transform active:scale-95 transition-all hover:rotate-90">
+                class="-mt-4 bg-emerald-600 text-white h-14 w-14 rounded-2xl shadow-xl shadow-emerald-200 border-4 border-white flex items-center justify-center transform active:scale-95 transition-all hover:rotate-90">
                 <i class="fas fa-plus text-xl"></i>
             </a>
+            {{-- এবার লেখাটি একদম পারফেক্টলি মাঝখানে এবং অন্য মেনুগুলোর লাইনে থাকবে --}}
+            <span class="text-[10px] mt-1 font-bold text-slate-400">Note</span>
         </div>
 
-        {{-- খরচ: fa-wallet বা fa-file-invoice-dollar খরচের হিস্ট্রির জন্য সেরা --}}
-        <a href="{{ Auth::check() ? '/expense-history' : '/login' }}"
+        {{-- ক্যালকুলেটর (খরচের ইতিহাস) --}}
+        <a href="calculator"
             class="flex flex-col items-center px-3 py-1 {{ request()->is('expense-history*') ? 'text-emerald-600' : 'text-slate-400' }}">
-            <i class="fas fa-wallet text-xl"></i>
-            <span class="text-[10px] mt-1 font-bold">খরচ</span>
+            <i class="fas fa-calculator text-xl"></i> {{-- ওয়ালেট থেকে ক্যালকুলেটর আইকনে পরিবর্তন --}}
+            <span class="text-[10px] mt-1 font-bold">Calculator</span>
         </a>
 
-        {{-- মেনু: fa-stream বা fa-bars-staggered আরও স্টাইলিশ --}}
+        {{-- মেনু --}}
         <button @click="sidebarOpen = true" class="flex flex-col items-center px-3 py-1 text-slate-400">
             <i class="fas fa-bars-staggered text-xl"></i>
             <span class="text-[10px] mt-1 font-bold">মেনু</span>
         </button>
+
     </nav>
 
     <script>

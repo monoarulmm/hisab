@@ -34,34 +34,12 @@
                                 <i class="fas fa-house-user text-2xl text-emerald-600"></i>
                             </div>
                             <h3 class="text-xl font-black text-gray-800 mb-2">মেস ম্যানেজমেন্ট</h3>
-                            <p class="text-sm text-gray-400 mb-6">নতুন মেস তৈরি করুন অথবা ইনভাইট কোড দিয়ে যুক্ত হন।</p>
-
-                            {{-- Forms Container --}}
-                            <div class="space-y-4">
-                                {{-- Create Mess --}}
-                                <form action="{{ route('mess.create') }}" method="POST" class="space-y-2">
-                                    @csrf
-                                    <div class="flex gap-2">
-                                        <input type="text" name="name" placeholder="মেসের নাম (স্বপ্ননীড়)" required
-                                            class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold text-sm text-gray-700">
-                                        <button type="submit" class="bg-emerald-600 text-white px-4 rounded-xl hover:bg-emerald-700 transition-colors active:scale-95">
-                                            <i class="fas fa-plus"></i>
-                                        </button>
-                                    </div>
-                                </form>
-
-                                {{-- Join Mess --}}
-                                <form action="{{ route('mess.join') }}" method="POST" class="space-y-2">
-                                    @csrf
-                                    <div class="flex gap-2">
-                                        <input type="text" name="invite_code" placeholder="ইনভাইট কোড (X7R2P9)" required
-                                            class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all font-bold text-sm text-gray-700 uppercase tracking-widest">
-                                        <button type="submit" class="bg-emerald-500 text-white px-4 rounded-xl hover:bg-emerald-600 transition-colors active:scale-95">
-                                            <i class="fas fa-link"></i>
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
+                            <p class="text-sm text-gray-400 mb-6">নতুন মেস তৈরি করুন অথবা ইনভাইট কোড দিয়ে যুক্ত হন।</p>
+                            
+                            <a href="{{ url('join-now') }}"
+                                class="w-full block text-center bg-emerald-600 text-white py-3 rounded-xl font-black text-sm uppercase tracking-wider hover:bg-emerald-700 shadow-lg shadow-emerald-200 active:scale-95 transition-all">
+                                নতুন মেস খুলুন <i class="fas fa-arrow-right ml-1 text-xs"></i>
+                            </a>
                         </div>
 
                         <div class="mt-6 pt-4 border-t border-emerald-100/50">
@@ -77,17 +55,11 @@
                             </div>
                             <h3 class="text-xl font-black text-gray-800 mb-2">ডিজিটাল টালি খাতা</h3>
                             <p class="text-sm text-gray-400 mb-6">আপনার ব্যবসার নতুন খাতা বা কাস্টমার লেজার শুরু করুন।</p>
-
-                            <form action="#" method="POST" class="space-y-3">
-                                @csrf
-                                <input type="text" name="shop_name" placeholder="দোকান বা খাতার নাম" required
-                                    class="w-full px-5 py-3 bg-white border border-gray-200 rounded-xl outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-bold text-gray-700">
                                 
-                                <button type="submit"
-                                    class="w-full bg-blue-600 text-white py-3 rounded-xl font-black text-sm uppercase tracking-wider hover:bg-blue-700 shadow-lg shadow-blue-200 active:scale-95 transition-all">
-                                    নতুন খাতা খুলুন <i class="fas fa-arrow-right ml-1 text-xs"></i>
-                                </button>
-                            </form>
+                            <a href="{{ url('/store/create') }}"
+                                class="w-full block text-center bg-blue-600 text-white py-3 rounded-xl font-black text-sm uppercase tracking-wider hover:bg-blue-700 shadow-lg shadow-blue-200 active:scale-95 transition-all">
+                                নতুন খাতা খুলুন <i class="fas fa-arrow-right ml-1 text-xs"></i>
+                            </a>
                         </div>
 
                         <div class="mt-6 pt-4 border-t border-blue-100/50">
@@ -103,17 +75,11 @@
                             </div>
                             <h3 class="text-xl font-black text-gray-800 mb-2">তাৎক্ষণিক নোট</h3>
                             <p class="text-sm text-gray-400 mb-6">গুরুত্বপূর্ণ কোনো তথ্য বা হিসাব এখনই চটজলদি লিখে রাখুন।</p>
-
-                            <form action="#" method="POST" class="space-y-3">
-                                @csrf
-                                <textarea name="note_content" placeholder="এখানে লিখুন..." rows="1" required
-                                    class="w-full px-5 py-3 bg-white border border-gray-200 rounded-xl outline-none focus:ring-4 focus:ring-amber-500/10 focus:border-amber-500 transition-all font-bold text-gray-700 resize-none min-h-[46px]"></textarea>
                                 
-                                <button type="submit"
-                                    class="w-full bg-amber-500 text-white py-3 rounded-xl font-black text-sm uppercase tracking-wider hover:bg-amber-600 shadow-lg shadow-amber-200 active:scale-95 transition-all">
-                                    নোটটি সংরক্ষণ করুন <i class="fas fa-check ml-1 text-xs"></i>
-                                </button>
-                            </form>
+                            <a href="{{ url('quick-note') }}"
+                                class="w-full block text-center bg-amber-500 text-white py-3 rounded-xl font-black text-sm uppercase tracking-wider hover:bg-amber-600 shadow-lg shadow-amber-200 active:scale-95 transition-all">
+                                নোটটি সংরক্ষণ করুন <i class="fas fa-check ml-1 text-xs"></i>
+                            </a>
                         </div>
 
                         <div class="mt-6 pt-4 border-t border-amber-100/50">
@@ -129,9 +95,7 @@
             <div class="absolute bottom-0 right-0 w-64 h-64 bg-emerald-50 rounded-full translate-x-1/3 translate-y-1/3 blur-3xl opacity-60"></div>
         </div>
 
-        {{-- Eco Modules Slider (if needed to display static overviews) --}}
-        <div class="mt-20 overflow-hidden px-6 pb-20">
-            {{-- আপনার আগের কোডের মডিউল স্লাইডারটি এখানে নিচে থাকবে... --}}
-        </div>
+      
+       
     </div>
 @endsection

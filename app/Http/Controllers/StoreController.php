@@ -56,66 +56,74 @@ class StoreController extends Controller
     // }
 
 
-    public function store(Request $request)
-    {
-        // ১. কমন ভ্যালিডেশন (সবার জন্য প্রযোজ্য)
-        $rules = [
-            'name' => 'required|string|max:255',
-            'phone' => 'required|string|max:20',
-            'email' => 'required|email|max:255',
-            'address' => 'required|string',
-            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-        ];
+ public function store(Request $request)
+{
+    // ১. কমন ভ্যালিডেশন (সবার জন্য প্রযোজ্য)
+    $rules = [
+        'name' => 'required|string|max:255',
+        'phone' => 'required|string|max:20',
+        'email' => 'required|email|max:255',
+        'address' => 'required|string',
+        'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+    ];
 
-        // ২. ইউজার লগইন না থাকলে পাসওয়ার্ড ভ্যালিডেশন এবং ফোনের ইউনিকনেস চেক যুক্ত হবে
+    // ২. ইউজার লগইন না থাকলে পাসওয়ার্ড ভ্যালিডেশন এবং ফোনের ইউনিকনেস চেক যুক্ত হবে
+    if (!Auth::check()) {
+        $rules['password'] = 'required|string|min:6|confirmed'; // confirmed মানে password_confirmation ফিল্ড লাগবে
+        $rules['phone'] = 'required|string|max:20|unique:users,phone'; // ফোন নাম্বার ইউনিক হতে হবে
+    }
+
+    $request->validate($rules);
+
+    // ডেটাবেজ ট্রানজেকশন ব্যবহার করা নিরাপদ
+    DB::beginTransaction();
+
+    try {
+        // ৩. ইউজার যদি লগইন না থাকে, তবে নতুন ইউজার তৈরি ও লগইন সেশন চালু করা
         if (!Auth::check()) {
-            $rules['password'] = 'required|string|min:6|confirmed'; // confirmed মানে password_confirmation ফিল্ড লাগবে
-            $rules['phone'] = 'required|string|max:20|unique:users,phone'; // ফোন নাম্বার ইউনিক হতে হবে
-        }
-
-        $request->validate($rules);
-
-        // ডেটাবেজ ট্রানজেকশন ব্যবহার করা নিরাপদ, যাতে কোনো একটা স্টেপ ফেইল করলে ডেটাবেজ ক্লিন থাকে
-        DB::beginTransaction();
-
-        try {
-            // ৩. ইউজার যদি লগইন না থাকে, তবে নতুন ইউজার তৈরি ও লগইন সেশন চালু করা
-            if (!Auth::check()) {
-                $user = User::create([
-                    'name' => $request->name, // দোকানের নামটাই ইউজারের নাম হিসেবে সেট করা হচ্ছে
-                    'phone' => $request->phone,
-                    'email' => $request->email,
-                    'role' => 'owner',
-                    'password' => Hash::make($request->password),
-                ]);
-
-                // নতুন তৈরি হওয়া ইউজারকে স্বয়ংক্রিয়ভাবে লগইন করানো
-                Auth::login($user);
-            }
-
-            // ৪. লোগো আপলোড হ্যান্ডেলিং
-            $logoPath = null;
-            if ($request->hasFile('logo')) {
-                $logoPath = $request->file('logo')->store('logos', 'public');
-            }
-
-            // ৫. স্টোর বা দোকান তৈরি করা (এখন Auth::id() সবসময় এভেইলবল থাকবে)
-            Store::create([
-                'name' => $request->name,
+            $user = User::create([
+                'name' => $request->name, // দোকানের নামটাই ইউজারের নাম হিসেবে সেট করা হচ্ছে
                 'phone' => $request->phone,
-                'address' => $request->address,
-                'logo' => $logoPath,
-                'owner_id' => Auth::id(),
+                'email' => $request->email,
+                'role' => 'owner',
+                'password' => Hash::make($request->password),
             ]);
 
-            DB::commit();
-
-            return redirect()->route('dashboard')->with('success', 'আপনার অ্যাকাউন্ট এবং দোকানটি সফলভাবে তৈরি হয়েছে!');
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return redirect()->back()->withInput()->with('error', 'কোথাও কোনো সমস্যা হয়েছে। আবার চেষ্টা করুন।');
+            // নতুন তৈরি হওয়া ইউজারকে স্বয়ংক্রিয়ভাবে লগইন করানো
+            Auth::login($user);
+        } else {
+            // ৪. ইউজার যদি আগে থেকেই লগইন থাকে এবং তার রোল 'member' বা 'manager' হয়, তবে রোল পরিবর্তন করে 'owner' করা
+            $user = Auth::user();
+            if ($user->role !== 'owner') {
+                $user->update([
+                    'role' => 'owner'
+                ]);
+            }
         }
+
+        // ৫. লোগো আপলোড হ্যান্ডেলিং
+        $logoPath = null;
+        if ($request->hasFile('logo')) {
+            $logoPath = $request->file('logo')->store('logos', 'public');
+        }
+
+        // ৬. স্টোর বা দোকান তৈরি করা (এখন Auth::id() সবসময় এভেইলবল থাকবে)
+        Store::create([
+            'name' => $request->name,
+            'phone' => $request->phone,
+            'address' => $request->address,
+            'logo' => $logoPath,
+            'owner_id' => Auth::id(),
+        ]);
+
+        DB::commit();
+
+        return redirect()->route('dashboard')->with('success', 'আপনার অ্যাকাউন্ট এবং দোকানটি সফলভাবে তৈরি হয়েছে!');
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return redirect()->back()->withInput()->with('error', 'কোথাও কোনো সমস্যা হয়েছে। আবার চেষ্টা করুন।');
     }
+}
 
 
 
